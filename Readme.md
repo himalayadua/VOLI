@@ -29,15 +29,15 @@ Voli is our first step toward that: a system that combines the breadth of the we
 
 ```mermaid
 flowchart TD
-    A([🔍 You provide a research query]) --> B[Query Enhancement\nChain-of-thought refinement]
-    B --> C[Research Planning\nLLM generates a structured roadmap]
-    C --> D[Information Gathering\nWeb search + document retrieval\nEmbedding-based relevance scoring]
-    D --> E[Hypothesis Generation\nNovel, testable hypotheses\nranked by novelty & priority]
+    A([🔍 You provide a research query]) --> B[Query Enhancement<br/>Chain-of-thought refinement]
+    B --> C[Research Planning<br/>LLM generates a structured roadmap]
+    C --> D[Information Gathering<br/>Web search + document retrieval<br/>Embedding-based relevance scoring]
+    D --> E[Hypothesis Generation<br/>Novel, testable hypotheses<br/>ranked by novelty & priority]
     E --> F{Experiments enabled?}
-    F -->|Yes| G[Experimentation\nA/B test design\nStatistical validation]
+    F -->|Yes| G[Experimentation<br/>A/B test design<br/>Statistical validation]
     F -->|No| H
-    G --> H[Knowledge Synthesis\nTheme extraction, gap analysis\nCoherent narrative]
-    H --> I[Self-Evaluation\nPeer review simulation\nQuality scoring]
+    G --> H[Knowledge Synthesis<br/>Theme extraction, gap analysis<br/>Coherent narrative]
+    H --> I[Self-Evaluation<br/>Peer review simulation<br/>Quality scoring]
     I --> J([📄 Comprehensive Research Report])
 
     style A fill:#4f46e5,color:#fff,stroke:none
@@ -63,6 +63,82 @@ WHILE research_not_complete:
     7. UPDATE_RESEARCH_DIRECTION
     8. CHECK_TERMINATION_CRITERIA
 ```
+
+---
+
+### Features we currently have
+
+#### Feature: Core Autonomous Loop
+```mermaid
+flowchart TD
+    A[Assess Current State] --> B[Generate New Hypotheses]
+    B --> C[Search Relevant Literature]
+    C --> D[Design Experiments]
+    D --> E[Execute & Evaluate]
+    E --> F[Make Keep/Discard Decision]
+    F --> G[Update Research Direction]
+    G --> H[Check Termination Criteria]
+    H -->|Continue| A
+    H -->|Stop| End[Research Complete]
+```
+
+#### Feature: Research State Assessment
+```mermaid
+flowchart LR
+    Start --> Gap[Identify Knowledge Gaps]
+    Gap --> Metrics[Compute Quality Metrics]
+    Metrics --> State[Update ResearchState]
+    State --> End
+```
+
+#### Feature: Hypothesis Generation Engine
+```mermaid
+flowchart LR
+    State --> Generate[Generate Hypotheses]
+    Generate --> Prioritize[Prioritize by Potential Impact]
+    Prioritize --> Queue[Add to Hypothesis Queue]
+    Queue --> End
+```
+
+#### Feature: Adaptive Literature Search
+```mermaid
+flowchart LR
+    Queue --> Query[Form Search Query]
+    Query --> Search[Execute Search -arXix]
+    Search --> Filter[Novelty Filtering]
+    Filter --> Results[Return Relevant Papers]
+    Results --> End
+```
+
+#### Feature: Experiment Design Module
+```mermaid
+flowchart LR
+    Hypotheses --> Design[Design Experiments]
+    Design --> Protocol[Create Protocols]
+    Protocol --> Schedule[Schedule Execution]
+    Schedule --> End
+```
+
+#### Feature: Quality Metrics System
+```mermaid
+flowchart LR
+    Execution --> Collect[Collect Results]
+    Collect --> Eval[Multi‑Metric Evaluation]
+    Eval --> Score[Compute Quality Score]
+    Score --> Report[Generate Report]
+    Report --> End
+```
+
+#### Feature: Decision Framework (Keep/Discard)
+```mermaid
+flowchart LR
+    Score --> Threshold{Score >= Threshold?}
+    Threshold -- Yes --> Keep[KEEP Path]
+    Threshold -- No --> Discard[DISCARD Path]
+    Keep --> End
+    Discard --> End
+```
+
 
 ---
 
