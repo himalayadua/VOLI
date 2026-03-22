@@ -11,6 +11,15 @@ Voli is an autonomous AI research system. You give it a question. It thinks, sea
 
 It's not a chatbot that summarizes things. It's a research engine that ***does science***.
 
+
+Demo: What you’re seeing is the live research graph for a board: the backend has taken the Research Question (top-level objective, here: improving transformer attention) and materialized it as a structured decomposition the UI calls territories and branches.
+- Territories are the coarse thematic splits of the problem space
+- Branches are the concrete execution threads the autonomous runner can schedule  
+    - each tied to workspace state, events, and (when active) work items and runs.
+New branch nodes and links appear when the system spawns or records lineage from planning, fan-out, or branch-management steps.
+![](images/ResearchCanvas.jpeg)
+
+
 ---
 
 ## The Vision
