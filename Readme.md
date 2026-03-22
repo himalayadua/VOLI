@@ -35,23 +35,34 @@ Voli is our first step toward that: a system that combines the breadth of the we
 
 ```mermaid
 flowchart TD
-    A([🔍 You provide a research query]) --> B[Query Enhancement<br/>Chain-of-thought refinement]
-    B --> C[Research Planning<br/>LLM generates a structured roadmap]
-    C --> D[Information Gathering<br/>Web search + document retrieval<br/>Embedding-based relevance scoring]
-    D --> E[Hypothesis Generation<br/>Novel, testable hypotheses<br/>ranked by novelty & priority]
-    E --> F{Experiments enabled?}
-    F -->|Yes| G[Experimentation<br/>A/B test design<br/>Statistical validation]
-    F -->|No| H
-    G --> H[Knowledge Synthesis<br/>Theme extraction, gap analysis<br/>Coherent narrative]
-    H --> I[Self-Evaluation<br/>Peer review simulation<br/>Quality scoring]
-    I --> J([📄 Comprehensive Research Report])
+    A([🔍 You provide a research question]) --> B[Semantic Analysis<br/>Unpack assumptions, angles & term meanings]
+    B --> C[Seed Paper Retrieval<br/>arXiv search across multiple query angles]
+    C --> D[Fan-Out Planning<br/>LLM generates 4–8 parallel research directions]
+
+    D --> E[Branch 1]
+    D --> F[Branch 2]
+    D --> G[Branch N...]
+
+    E & F & G --> H[Per-Branch Cycle<br/>Retrieval → Hypothesis → Gap Detection]
+
+    H --> I{Cross-Branch Analysis}
+    I -->|Overlap or method transfer detected| J[Spawn Cross-Pollination Branch]
+    I -->|Unanswered question found| K[Spawn Gap Sub-Branch]
+    I -->|Branch runs dry| L[Mark Saturated · Archive]
+
+    J & K --> H
+    L --> M{All branches saturated?}
+    M -->|No| H
+    M -->|Yes| N[Phase 2: Deep Execution<br/>Focused experiments on best directions]
+    N --> O([📄 Research Report])
 
     style A fill:#4f46e5,color:#fff,stroke:none
-    style J fill:#059669,color:#fff,stroke:none
-    style F fill:#f59e0b,color:#fff,stroke:none
+    style O fill:#059669,color:#fff,stroke:none
+    style M fill:#f59e0b,color:#fff,stroke:none
+    style I fill:#f59e0b,color:#fff,stroke:none
 ```
 
-Every phase persists to a **research memory** (SQLite-backed knowledge graph), so the system builds on itself — across sessions, across queries.
+Every branch and its findings persist to a shared knowledge graph, so the system builds on what it learns — cross-pollinating insights between directions as it goes.
 
 ---
 
@@ -59,15 +70,34 @@ Every phase persists to a **research memory** (SQLite-backed knowledge graph), s
 
 ### Core Loop Architecture:
 ```
-WHILE research_not_complete:
-    1. ASSESS_CURRENT_STATE
-    2. GENERATE_NEW_HYPOTHESES
-    3. SEARCH_RELEVANT_LITERATURE
-    4. DESIGN_EXPERIMENTS
-    5. EXECUTE_AND_EVALUATE
-    6. MAKE_KEEP_DISCARD_DECISIONS
-    7. UPDATE_RESEARCH_DIRECTION
-    8. CHECK_TERMINATION_CRITERIA
+ON board_created(research_question):
+    1. UNPACK_QUESTION          // surface hidden assumptions, overlooked angles
+    2. FETCH_SEED_PAPERS        // multi-query arXiv search
+    3. FAN_OUT_TO_BRANCHES      // LLM generates 4–8 parallel directions
+
+// Worker ticks each active board on a schedule:
+WHILE not all_branches_saturated:
+    FOR EACH active_branch IN parallel:
+        4. RETRIEVE_PAPERS          // targeted search for this branch's question
+        5. ANALYZE_LANDSCAPE        // what's the state of the art here?
+        6. GENERATE_HYPOTHESES      // novel, testable directions
+        7. DETECT_GAPS              // what's still unanswered? any contradictions?
+        8. CROSS_ANALYZE_BRANCHES   // overlap or method transfer with other branches?
+        9. SCORE_SATURATION         // is this branch still producing new signal?
+
+        IF gap_found:
+            SPAWN_SUB_BRANCH(gap_question)
+        IF cross_pollination_detected:
+            SPAWN_BRIDGE_BRANCH(transfer_question)
+        IF saturation_score < threshold (x2 rounds):
+            MARK_SATURATED → ARCHIVE
+
+// Once all branches saturated:
+PHASE_2:
+    FOR EACH saturated_branch (best directions):
+        10. RUN_DEEP_EXPERIMENTS    // focused execution on top findings
+        11. EVALUATE_AND_SCORE
+        12. SYNTHESIZE_REPORT
 ```
 
 ---
@@ -184,4 +214,84 @@ Iteration 4:
 - Experiment: Design hybrid attention architecture
 - Evaluation: Quality score 8.9/10
 - Decision: KEEP - Best result so far
+```
+
+
+---
+
+## Research Boards: Create and Walk Away
+
+Everything in Voli is organized around a "board" — one board per research question. When you create a board, Voli initializes it and hands it off to an async worker that runs in the background. You don't wait for it. You don't babysit it. The worker picks up the board on a schedule, runs a tick of work, persists the results, and releases it — then comes back for the next tick.
+
+This means you can have multiple boards running simultaneously, each at a different stage of exploration, all progressing autonomously while you do other things.
+
+```mermaid
+sequenceDiagram
+    participant You as 🧑 You
+    participant UI as Dashboard
+    participant API as Backend
+    participant DB as Database
+    participant Worker as Async Worker
+
+    You->>UI: Create board with research question
+    UI->>API: POST /boards
+    API->>DB: Initialize board + scheduler state
+    API-->>UI: Board created ✓
+    You->>UI: Walk away
+
+    loop Every scheduled tick
+        Worker->>DB: Claim next due board
+        Worker->>Worker: Run one cycle of work
+        Worker->>DB: Persist branches, findings, events
+        Worker->>DB: Release board
+    end
+
+    You->>UI: Check back anytime
+    UI->>API: GET /boards/{id}/kanban
+    API->>DB: Load board state
+    API-->>UI: Live research graph
+```
+
+### How the Research Board looks like after 7.5 hours
+![Research Board](images/ResearchBoard.png)
+
+---
+
+## Multi-Branch Parallel Exploration
+
+Voli doesn't explore a research question as a single thread. When a board is created, it analyzes the question semantically — unpacking hidden assumptions, overlooked angles, and term ambiguities — then fans out into 4–8 parallel research branches, each targeting a distinct direction or thematic cluster.
+
+Every branch runs its own retrieval and hypothesis cycle independently. After each round, Voli checks whether a branch is still producing new insights: if it keeps finding novel papers and spawning new questions, it stays active. If it runs dry across two consecutive rounds, it's marked saturated and its findings are archived.
+
+![Braches](images/Branches.png)
+
+But branches don't just run in isolation. A cross-branch analyzer watches all active branches simultaneously. When two branches start converging on the same papers, or when a technique from one domain looks applicable to another, Voli spawns a new "cross-pollination" branch to explore that connection. Likewise, when a branch surfaces a gap — an unanswered question or a contradiction between papers — it can spawn a focused sub-branch to chase it down, up to a depth of 3 levels.
+
+The result is a self-organizing exploration graph that grows where the research is richest and prunes itself where it isn't.
+
+```mermaid
+flowchart TD
+    A[Research Board Created] --> B{Generate Initial Branches}
+    B --> C[Primary Branch 1]
+    B --> D[Primary Branch 2]
+    B --> E[Primary Branch 3]
+
+    C --> F[Retrieval Phase]
+    D --> G[Retrieval Phase]
+    E --> H[Retrieval Phase]
+
+    F --> I[Hypothesis Generation]
+    G --> J[Hypothesis Generation]
+    H --> K[Hypothesis Generation]
+
+    I --> L{Evaluate Results}
+    J --> M{Evaluate Results}
+    K --> N{Evaluate Results}
+
+    L -->|Gap Detected| O[Spawn Gap Branch]
+    M -->|Cross-Pollination| P[Spawn Cross-Pollination Branch]
+    N -->|Saturated| Q[Archive Results]
+
+    O --> R[Continue Exploration]
+    P --> S[Continue Exploration]
 ```
