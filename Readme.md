@@ -102,119 +102,66 @@ PHASE_2:
 
 ---
 
-### Features we currently have
+## Example: Real Research Run
 
-#### Feature: Core Autonomous Loop
-```mermaid
-flowchart TD
-    A[Assess Current State] --> B[Generate New Hypotheses]
-    B --> C[Search Relevant Literature]
-    C --> D[Design Experiments]
-    D --> E[Execute & Evaluate]
-    E --> F[Make Keep/Discard Decision]
-    F --> G[Update Research Direction]
-    G --> H[Check Termination Criteria]
-    H -->|Continue| A
-    H -->|Stop| End[Research Complete]
+Here's what Voli actually produced when given the question: **"Improve the attention mechanism in transformers"**
+
+```
+Board created → Semantic analysis → Seed paper retrieval → Fan-out to 6 branches
+
+── Branch 1: Self-tuning sparse attention with hardware-aware dynamic sparsity
+   Papers retrieved: 65
+   Novelty score: 0.88
+   Key gaps found:
+     → "No method yet provides a unified framework for dynamic sparsity that adapts
+        to both model architecture and input data distribution in real-time"
+     → "SpargeAttn and BSFA assume sparsity is uniform across heads and layers"
+   Child branches spawned: 6 (including hardware-coordinated sparsity controller,
+                               content-aware dynamic masking)
+   Status: EXPANDED → queued for Phase 2
+
+── Branch 2: Subspace-constrained attention for mitigating dimensional collapse
+   Papers retrieved: 28
+   Novelty score: 0.90  ← highest of all branches
+   Key gaps found:
+     → "The role of the attention output projection matrix in inducing dimensional
+        collapse is identified but not yet modeled or controlled"
+     → "Theoretical connection between subspace geometry and in-context learning
+        has not been fully formalized"
+   Status: QUEUED FOR EXPERIMENT
+
+── Branch 3: Hybrid attention combining diffusion model priors with transformer structure
+   Papers retrieved: 49
+   Novelty score: 0.82
+   Key gaps found:
+     → "Kalman attention variants are not yet integrated with diffusion models
+        for multimodal or generative tasks"
+     → "Current diffusion-based inverse problem solvers are too slow for real-time"
+   Child branches spawned: 4
+   Status: EXPANDED
+
+── Branch 4: Attention mechanism design informed by long-range dependency theory
+   Papers retrieved: 17
+   Novelty score: 0.85
+   Key gaps found:
+     → "No unified theoretical framework reconciles probabilistic, dynamical,
+        and distributional interpretations of attention"
+     → "Graph Transformers and standard Transformers treated as separate paradigms
+        despite mathematical equivalence"
+   Status: QUEUED FOR EXPERIMENT
+
+── Branch 5 (child): Content-aware attention masking for long-video and reasoning tasks
+   Spawned from: Branch 1 (gap detected in motion + semantic saliency)
+   Papers retrieved: 25  |  Novelty: 0.90
+   Status: EXPANDED → spawned 2 further sub-branches
+
+Total: 18 branches across 3 depth levels
+       184 papers retrieved
+       38 research gaps identified
+       32 hypotheses generated
+       Overall intellectual quality: 7.5/10
 ```
 
-#### Feature: Research State Assessment
-```mermaid
-flowchart LR
-    Start --> Gap[Identify Knowledge Gaps]
-    Gap --> Metrics[Compute Quality Metrics]
-    Metrics --> State[Update ResearchState]
-    State --> End
-```
-
-#### Feature: Hypothesis Generation Engine
-```mermaid
-flowchart LR
-    State --> Generate[Generate Hypotheses]
-    Generate --> Prioritize[Prioritize by Potential Impact]
-    Prioritize --> Queue[Add to Hypothesis Queue]
-    Queue --> End
-```
-
-#### Feature: Adaptive Literature Search
-```mermaid
-flowchart LR
-    Queue --> Query[Form Search Query]
-    Query --> Search[Execute Search -arXix]
-    Search --> Filter[Novelty Filtering]
-    Filter --> Results[Return Relevant Papers]
-    Results --> End
-```
-
-#### Feature: Experiment Design Module
-```mermaid
-flowchart LR
-    Hypotheses --> Design[Design Experiments]
-    Design --> Protocol[Create Protocols]
-    Protocol --> Schedule[Schedule Execution]
-    Schedule --> End
-```
-
-#### Feature: Quality Metrics System
-```mermaid
-flowchart LR
-    Execution --> Collect[Collect Results]
-    Collect --> Eval[Multi‑Metric Evaluation]
-    Eval --> Score[Compute Quality Score]
-    Score --> Report[Generate Report]
-    Report --> End
-```
-
-#### Feature: Decision Framework (Keep/Discard)
-```mermaid
-flowchart LR
-    Score --> Threshold{Score >= Threshold?}
-    Threshold -- Yes --> Keep[KEEP Path]
-    Threshold -- No --> Discard[DISCARD Path]
-    Keep --> End
-    Discard --> End
-```
-
-
----
-
-## Example Autonomous Research Flow:
-```
-Iteration 1:
-- Query: "Transformer architecture in NLP"
-- Findings: Attention mechanisms, positional encoding
-- Hypothesis: "Sparse attention could improve efficiency"
-- Search: Papers on sparse transformers
-- Experiment: Theoretical analysis of sparse attention complexity
-- Evaluation: Quality score 7.2/10
-- Decision: KEEP - Promising direction
-
-Iteration 2:
-- Focus: Sparse attention mechanisms
-- Findings: Existing sparse transformer variants
-- Hypothesis: "Learnable sparse patterns outperform fixed patterns"
-- Search: Papers on learnable sparsity in transformers
-- Experiment: Compare fixed vs learnable sparse patterns
-- Evaluation: Quality score 8.1/10
-- Decision: KEEP - Strong improvement
-
-Iteration 3:
-- Focus: Learnable sparsity optimization
-- Findings: Training instability issues
-- Hypothesis: "Gradual sparsification reduces training instability"
-- Search: Papers on gradual model compression
-- Experiment: Implement gradual sparsification technique
-- Evaluation: Quality score 6.8/10
-- Decision: DISCARD - Lower quality, explore alternatives
-
-Iteration 4:
-- Adapt: Return to stable sparse attention approaches
-- Hypothesis: "Hybrid dense-sparse attention balances efficiency and quality"
-- Search: Papers on hybrid attention mechanisms
-- Experiment: Design hybrid attention architecture
-- Evaluation: Quality score 8.9/10
-- Decision: KEEP - Best result so far
-```
 
 
 ---
